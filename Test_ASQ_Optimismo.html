@@ -1,0 +1,288 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Test ASQ – Optimismo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1: #ffef85; /* amarillo suave */
+    --bg2: #fff;    /* blanco */
+    --primary: #ff9800; /* naranja botón */
+    --text: #0f172a;
+    --muted: #6b7280;
+    --card: #ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;color:var(--text);background:linear-gradient(180deg,var(--bg1),var(--bg2));}
+  .wrap{max-width:900px;margin:0 auto;padding:24px;}
+  .card{background:var(--card); border-radius:16px; padding:20px; box-shadow:0 10px 30px rgba(20,40,80,0.08);}
+  header{display:flex;align-items:center;gap:14px}
+  h1{margin:0;font-size:20px;}
+  p.lead{margin:6px 0 14px;color:var(--muted)}
+  .progress-wrapper{margin-top:14px;display:flex;align-items:center;gap:12px}
+  .progress{flex:1;background:linear-gradient(90deg,#fff7e6,#fff);height:12px;border-radius:999px;overflow:hidden;border:1px solid rgba(0,0,0,0.05)}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb84d,#ffa31a);transition:width .4s ease;}
+  .prog-text{font-size:13px;color:var(--muted);min-width:110px;text-align:right}
+
+  .question-card{margin-top:18px;padding:18px;border-radius:12px;background:linear-gradient(180deg,#ffffff,#fffaf0);box-shadow:0 6px 20px rgba(20,30,60,0.04);}
+  .q-top{display:flex;align-items:center;gap:12px}
+  .qnum{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#fff7e6,#ffe08a);display:grid;place-items:center;font-weight:700;color:#7a5a00}
+  .scenario{margin-top:12px;font-weight:600;font-size:15px}
+  .options{margin-top:12px;display:grid;gap:10px}
+  .opt{padding:12px;border-radius:10px;border:1px solid #ffefbf;background:#fff;cursor:pointer;display:flex;align-items:center;gap:12px;transition:box-shadow .18s ease, transform .12s ease;}
+  .opt:hover{box-shadow:0 8px 18px rgba(255,152,0,0.12); transform:translateY(-2px);}
+  .opt .thumb{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;font-weight:700;background:linear-gradient(135deg,#fff7e6,#ffd166);color:#7a5a00;flex-shrink:0}
+  .opt.checked{border-color:#ffd166;background:linear-gradient(180deg,#fffdfa,#fff7e6)}
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:8px}
+  .btn{padding:10px 14px;border-radius:999px;border:0;background:#ffb703;color:white;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(255,183,3,0.22);transition:transform .15s ease}
+  .btn:active{transform:translateY(2px)}
+  .btn.ghost{background:transparent;color:#b26b00;border:1px solid rgba(178,107,0,0.25);box-shadow:none}
+  .small{font-size:13px;color:var(--muted)}
+
+  /* results */
+  .results{margin-top:18px;padding:18px;border-radius:12px;background:linear-gradient(90deg,#fffdf6,#fff);display:none;align-items:center;gap:14px}
+  .result-left{flex:1}
+  .result-right{width:220px;text-align:center}
+  .meter{height:18px;background:#fff;border-radius:999px;padding:3px;border:1px solid rgba(0,0,0,0.06)}
+  .meter > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ff9800);border-radius:999px;transition:width .8s cubic-bezier(.2,.9,.25,1);}
+
+  /* Welcome Screen */
+  .welcome-screen{
+    position:fixed;inset:0;width:100vw;height:100vh;
+    background:linear-gradient(to bottom,#ffeb3b,#fff);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;z-index:9999;opacity:1;transition:opacity .8s ease;
+  }
+  .welcome-title{font-size:28px;font-weight:800;color:#7a5a00;margin-bottom:28px}
+  .start-btn{
+    background:#ff9800;color:#fff;border:none;padding:16px 28px;font-size:16px;border-radius:999px;cursor:pointer;
+    box-shadow:0 12px 28px rgba(255,152,0,0.35);
+    animation: slow-bounce 3s ease-in-out infinite;
+  }
+  .start-btn:hover{box-shadow:0 16px 34px rgba(255,152,0,0.45)}
+  @keyframes slow-bounce{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-8px)}
+  }
+</style>
+</head>
+<body>
+<div class="welcome-screen" id="welcomeScreen">
+  <div class="welcome-title">Bienvenido/a al Test de Optimismo ASQ</div>
+  <button class="start-btn" id="startBtn">comenzar</button>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <header>
+      <div>
+        <h1>Test ASQ</h1>
+        <p class="lead">Responde cada situación y al final verás tu resultado de inmediato.</p>
+      </div>
+    </header>
+
+    <div class="progress-wrapper">
+      <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+      <div class="prog-text" id="progText">Pregunta 1/48</div>
+    </div>
+
+    <main id="quizArea" style="position:relative;min-height:240px;">
+    </main>
+
+    <div class="nav">
+      <button class="btn ghost" id="prevBtn" disabled>Anterior</button>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="small" id="answeredCount">Respondidas: 0/48</div>
+        <button class="btn" id="nextBtn">Siguiente</button>
+      </div>
+    </div>
+
+    <div id="resultsCard" class="results" role="status" aria-live="polite">
+      <div class="result-left">
+        <div style="font-weight:800;font-size:18px;margin-bottom:6px">Índice de Esperanza</div>
+
+        <div style="margin-top:4px">
+          <div class="small">Total B (optimismo): <strong id="totalB">0</strong></div>
+          <div style="height:6px"></div>
+          <div class="meter" aria-hidden="true"><i id="meterB"></i></div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="small">Total G (pesimismo): <strong id="totalG">0</strong></div>
+          <div style="height:6px"></div>
+          <div class="meter" aria-hidden="true"><i id="meterG" style="background:linear-gradient(90deg,#a0aec0,#667085)"></i></div>
+        </div>
+      </div>
+
+      <div class="result-right">
+        <div style="font-size:12px;color:var(--muted)">Interpretación</div>
+        <div style="margin-top:8px;font-weight:800;font-size:16px" id="interpretacionShort">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const items = [{"num": 1, "scenario": "El Proyecto a su cargo tiene gran éxito", "code": "PsG", "a": "Vigilo de cerca el trabajo de cada uno", "a_score": 1, "b": "Todos le dedican mucho tiempo y energía", "b_score": 0}, {"num": 2, "scenario": "Se reconcilia con su mujer (amiga/pareja) después de pelearse", "code": "PmG", "a": "La (lo) perdoné)", "a_score": 0, "b": "Casi siempre me perdona", "b_score": 1}, {"num": 3, "scenario": "Se perdió cuando iba en coche a casa de un amigo", "code": "PsB", "a": "Me equivoqué en una esquina", "a_score": 1, "b": "Mi amigo me dio mal la dirección", "b_score": 0}, {"num": 4, "scenario": "Su mujer (amiga/pareja) le sorprende con un regalo", "code": "PsG", "a": "Es que le aumentaron el sueldo", "a_score": 0, "b": "La (lo) llevé a una cena muy especial anoche", "b_score": 1}, {"num": 5, "scenario": "Olvidó que era el día del cumpleaños de ella (él)", "code": "PmB", "a": "No se me da bien recordar fechas", "a_score": 1, "b": "Había otras cosas que me preocupaban", "b_score": 0}, {"num": 6, "scenario": "Un admirador secreto le mandó flores", "code": "PvG", "a": "Le resulto atractiva/o", "a_score": 0, "b": "Caigo simpática/o a todos", "b_score": 1}, {"num": 7, "scenario": "Presenta su candidatura a un cargo y gana", "code": "PvG", "a": "Dediqué mucho tiempo y energía a la campaña", "a_score": 0, "b": "Trabajo intensamente en lo que hago", "b_score": 1}, {"num": 8, "scenario": "Faltó a un compromiso muy importante", "code": "PvB", "a": "A veces me falla la memoria", "a_score": 1, "b": "A veces olvido consultar mi agenda", "b_score": 0}, {"num": 9, "scenario": "Se presenta como candidato a un cargo y pierde", "code": "PsB", "a": "No trabajé lo suficiente en la campaña", "a_score": 1, "b": "El que ganó conocía más gente", "b_score": 0}, {"num": 10, "scenario": "Acude a una cena como invitado", "code": "PmG", "a": "Estuve particularmente simpático esa noche", "a_score": 0, "b": "Soy un invitado con el que siempre se está a gusto", "b_score": 1}, {"num": 11, "scenario": "Impide un crimen llamando a la policía", "code": "PsG", "a": "Un ruido extraño me llamó la atención", "a_score": 0, "b": "Estaba particularmente alerta", "b_score": 1}, {"num": 12, "scenario": "Su salud ha sido excelente todo el año", "code": "PsG", "a": "Me expuse poco, evité a los enfermos", "a_score": 0, "b": "Comí siempre bien y descansé lo necesario", "b_score": 1}, {"num": 13, "scenario": "Le debe una multa al bibliotecario porque no devolvió un libro a tiempo", "code": "PmB", "a": "Cuando me interesa mucho la lectura suelo olvidarme hasta el día que vivo", "a_score": 1, "b": "Estuve tan ocupado escribiendo el informe que olvidé devolver el libro", "b_score": 0}, {"num": 14, "scenario": "Sus acciones le hicieron ganar mucho dinero", "code": "PmG", "a": "Mi corredor de bolsa decidió comprar acciones nuevas", "a_score": 0, "b": "Mi corredor de bolsa es buenísimo", "b_score": 1}, {"num": 15, "scenario": "Ganó un certamen artístico", "code": "PmG", "a": "Me sentía imbatible", "a_score": 0, "b": "Me entrené muchísimo", "b_score": 1}, {"num": 16, "scenario": "Suspendió un examen importante", "code": "PvB", "a": "No estuve tan brillante como los otros", "a_score": 1, "b": "No me había preparado bien", "b_score": 0}, {"num": 17, "scenario": "Preparó una comida especial y apenas la probaron", "code": "PvB", "a": "No cociné del todo bien", "a_score": 1, "b": "Lo preparé todo muy deprisa", "b_score": 0}, {"num": 18, "scenario": "Perdió una prueba deportiva a pesar de haberse preparado por mucho tiempo", "code": "PvB", "a": "No tengo grandes condiciones como atleta", "a_score": 1, "b": "No sirvo para ese deporte", "b_score": 0}, {"num": 19, "scenario": "Anoche se quedó sin gasolina en una calle oscura", "code": "PsB", "a": "No miré el indicador", "a_score": 1, "b": "El indicador estaba roto", "b_score": 0}, {"num": 20, "scenario": "Perdió los estribos discutiendo con un amigo", "code": "PmB", "a": "Siempre está sermoneándome", "a_score": 1, "b": "Él (ella) estaba de mal humor", "b_score": 0}, {"num": 21, "scenario": "Lo multan por no haber entregado la declaración de renta a tiempo", "code": "PmB", "a": "Siempre lo he hecho en el plazo", "a_score": 1, "b": "Estaba perezoso", "b_score": 0}, {"num": 22, "scenario": "Él (ella) le rechazó una invitación para salir", "code": "PvB", "a": "Ese día me sentía muy mal", "a_score": 1, "b": "Estuve muy tímido(a) cuando se lo pedí", "b_score": 0}, {"num": 23, "scenario": "El prestidigitador lo invita a subir al escenario ", "code": "PsG", "a": "Estaba sentado en el mejor lugar", "a_score": 0, "b": "Yo era el que daba más muestras de entusiasmo", "b_score": 1}, {"num": 24, "scenario": "Le invitan a bailar una pieza tras otra", "code": "PmG", "a": "Voy mucho a fiestas", "a_score": 1, "b": "Esa noche estaba radiante", "b_score": 0}, {"num": 25, "scenario": "Le compra un regalo a él (ella) no le gusta", "code": "PsB", "a": "No tengo mucha idea para elegir regalos", "a_score": 1, "b": "Él (ella) tiene gustos muy exquisitos", "b_score": 0}, {"num": 26, "scenario": "Le fue muy bien en una entrevista de trabajo", "code": "PmG", "a": "Siempre he tenido mucha confianza en mí mismo", "a_score": 0, "b": "Estuve hábil en las respuestas", "b_score": 1}, {"num": 27, "scenario": "Cuenta un chiste y todos se ríen", "code": "PsG", "a": "El chiste era buenísimo", "a_score": 0, "b": "Supe darle el tono adecuado", "b_score": 1}, {"num": 28, "scenario": "Su jefe le da poco tiempo para terminar un trabajo, pero ud de todos modos lo cumple", "code": "PvG", "a": "Soy bueno en mi trabajo", "a_score": 0, "b": "Soy una persona eficiente", "b_score": 1}, {"num": 29, "scenario": "Se ha sentido particularmente cansado estos días", "code": "PmB", "a": "Nunca tengo ocasión de descansar", "a_score": 1, "b": "He tenido mucho más trabajo que de costumbre", "b_score": 0}, {"num": 30, "scenario": "Invita a alguien a bailar y lo rechazan", "code": "PsB", "a": "No bailo muy bien", "a_score": 1, "b": "A él (ella) no le gusta bailar", "b_score": 0}, {"num": 31, "scenario": "Salva a una persona que se estaba ahogando", "code": "PvG", "a": "Conozco una técnica para evitar que alguien se ahogue al atragantarse", "a_score": 0, "b": "Sé como proceder en situaciones críticas", "b_score": 1}, {"num": 32, "scenario": "Su pareja desea interrumpir su relación aunque sea unos días", "code": "PvB", "a": "Soy demasiado egocéntrico", "a_score": 1, "b": "No le dedico el tiempo necesario", "b_score": 0}, {"num": 33, "scenario": "Un amigo dice algo que hiere sus sentimientos", "code": "PmB", "a": "Siempre dice lo que piensa sin tener en cuenta a los que están cerca", "a_score": 1, "b": "Mi amigo estaba de mal humor y habló de mí para descargarse", "b_score": 0}, {"num": 34, "scenario": "Su superior le pide consejo", "code": "PvG", "a": "Soy un experto en el área en que quería asesorarse", "a_score": 0, "b": "Sé aconsejar bien", "b_score": 1}, {"num": 35, "scenario": "Un amigo le agradece su compañía en un mal trance", "code": "PvG", "a": "Me encanta prestar ayuda en esos casos", "a_score": 0, "b": "Me preocupo por la gente", "b_score": 1}, {"num": 36, "scenario": "Lo pasó maravillosamente en una reunión", "code": "PsG", "a": "Todos eran muy simpáticos", "a_score": 0, "b": "Estuve muy simpático", "b_score": 1}, {"num": 37, "scenario": "Su médico le dice que está muy sano", "code": "PvG", "a": "Hago ejercicio con frecuencia", "a_score": 0, "b": "Procuro estar muy sano", "b_score": 1}, {"num": 38, "scenario": "Su esposa/o (amiga/o) lo invita a pasar un romántico fin de semana", "code": "PmG", "a": "Él (ella) necesita salir unos días", "a_score": 0, "b": "Le gusta viajar", "b_score": 1}, {"num": 39, "scenario": "Su médico le ha dicho que tiene un exceso de azúcar", "code": "PsB", "a": "No presto mucha atención a mi dieta", "a_score": 1, "b": "Es inevitable ingerir azúcar, está en todas partes", "b_score": 0}, {"num": 40, "scenario": "Le piden que encabece un proyecto importante", "code": "PmG", "a": "Acabo de dirigir un proyecto parecido", "a_score": 0, "b": "Soy un buen director de equipos", "b_score": 1}, {"num": 41, "scenario": "Usted y su pareja han estado discutiendo mucho", "code": "PsB", "a": "Últimamente yo estaba de mal humor y me sentía presionado", "a_score": 1, "b": "Él (ella) ha estado muy hostil", "b_score": 0}, {"num": 42, "scenario": "Se cae mucho cuando esquía", "code": "PmB", "a": "Esquiar es fácil", "a_score": 1, "b": "La nieve estaba muy resbaladiza", "b_score": 0}, {"num": 43, "scenario": "Ha ganado usted un premio en la empresa", "code": "PvG", "a": "Resolví un problema importante", "a_score": 0, "b": "Yo era el mejor empleado", "b_score": 1}, {"num": 44, "scenario": "Sus acciones están más bajas que nunca", "code": "PvB", "a": "No sabía mucho del mercado", "a_score": 1, "b": "Elegí muy mal las acciones", "b_score": 0}, {"num": 45, "scenario": "Ganó la lotería", "code": "PsG", "a": "Fue pura casualidad", "a_score": 0, "b": "Elegí el número acertado", "b_score": 1}, {"num": 46, "scenario": "Aumentó de peso en las vacaciones y ahora no puede volver al de antes", "code": "PmB", "a": "A la larga las dietas no sirven", "a_score": 1, "b": "La dieta que intenté no me dio resultados", "b_score": 0}, {"num": 47, "scenario": "Está en el hospital y vienen pocos a visitarlo", "code": "PsB", "a": "Soy muy irritable cuando estoy enfermo", "a_score": 1, "b": "Mis amigos no se preocupan por cosas así", "b_score": 0}, {"num": 48, "scenario": "No le aceptaron su tarjeta de crédito en un negocio", "code": "PvB", "a": "Suelo sobreestimar cuánto dinero tengo disponible", "a_score": 1, "b": "Suelo olvidarme de pagar", "b_score": 0}];
+
+let current = 0;
+const total = items.length;
+const quizArea = document.getElementById('quizArea');
+const progressBar = document.getElementById('progressBar');
+const progText = document.getElementById('progText');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const answeredCount = document.getElementById('answeredCount');
+const resultsCard = document.getElementById('resultsCard');
+const totalB_el = document.getElementById('totalB');
+const totalG_el = document.getElementById('totalG');
+const meterB = document.getElementById('meterB');
+const meterG = document.getElementById('meterG');
+const interpretacionShort = document.getElementById('interpretacionShort');
+
+// Welcome screen logic (fade-out)
+const welcome = document.getElementById('welcomeScreen');
+document.getElementById('startBtn').addEventListener('click', ()=>{
+  welcome.style.opacity = '0';
+  setTimeout(()=> welcome.remove(), 800);
+});
+
+// state answers
+let answers = new Array(total).fill(null);
+
+// utils
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[m]) }); }
+
+function renderQuestion(i){
+  const it = items[i];
+  const container = document.createElement('div');
+  container.className='question-card';
+  container.id = 'q'+i;
+
+  // vertical options
+  const html = `
+    <div class="q-top">
+      <div class="qnum">${it.num}</div>
+      <div style="flex:1">
+        <div class="small">Situación</div>
+        <div class="scenario">${escapeHtml(it.scenario)}</div>
+      </div>
+    </div>
+    <div class="options" role="radiogroup" aria-labelledby="q${i}-label">
+      <label class="opt" data-choice="a">
+        <div class="thumb">A</div>
+        <div style="flex:1">${escapeHtml(it.a)}</div>
+      </label>
+      <label class="opt" data-choice="b">
+        <div class="thumb" style="background:linear-gradient(135deg,#e6f7ff,#9bd1ff);color:#14446e">B</div>
+        <div style="flex:1">${escapeHtml(it.b)}</div>
+      </label>
+    </div>
+  `;
+  container.innerHTML = html;
+  return container;
+}
+
+function showCurrent(){
+  quizArea.innerHTML = '';
+  const q = renderQuestion(current);
+  quizArea.appendChild(q);
+  // restore checked
+  const opts = q.querySelectorAll('.opt');
+  opts.forEach(o=>{
+    const choice = o.dataset.choice;
+    if(answers[current] === choice){
+      o.classList.add('checked');
+    } else {
+      o.classList.remove('checked');
+    }
+    o.addEventListener('click', ()=>{
+      // toggle checked state visually and record
+      opts.forEach(x=>x.classList.remove('checked'));
+      o.classList.add('checked');
+      answers[current] = choice;
+      updateAnsweredCount();
+    });
+  });
+
+  // update nav and progress
+  prevBtn.disabled = current === 0;
+  nextBtn.textContent = current === total-1 ? 'Finalizar' : 'Siguiente';
+  const pct = Math.round((current)/total*100);
+  progressBar.style.width = pct + '%';
+  progText.textContent = `Pregunta ${current+1}/${total}`;
+}
+
+function updateAnsweredCount(){
+  const c = answers.filter(x=>x!==null).length;
+  answeredCount.textContent = `Respondidas: ${c}/${total}`;
+}
+
+// navigation
+prevBtn.addEventListener('click', ()=>{
+  if(current>0){ current--; showCurrent(); }
+});
+nextBtn.addEventListener('click', ()=>{
+  if(current < total-1){
+    current++; showCurrent();
+  } else {
+    // finalize — compute results
+    computeResults();
+  }
+});
+
+// compute results logic: count score==1 per code suffix B/G
+function computeResults(){
+  let totals = {'B':0,'G':0};
+  for(let i=0;i<total;i++){
+    const ans = answers[i];
+    if(!ans) continue;
+    const it = items[i];
+    let score = null;
+    if(ans==='a') score = it.a_score;
+    if(ans==='b') score = it.b_score;
+    if(score===1 && it.code){
+      const suf = it.code.slice(-1);
+      if(suf==='B' || suf==='G'){
+        totals[suf] = (totals[suf]||0) + 1;
+      }
+    }
+  }
+
+  // show results area
+  resultsCard.style.display = 'flex';
+  // totals
+  const totalB = totals['B']||0;
+  const totalG = totals['G']||0;
+  totalB_el.textContent = totalB;
+  totalG_el.textContent = totalG;
+  // meters (max assumed 16)
+  const max = 16;
+  const wB = Math.min(100, Math.round(totalB/max*100));
+  const wG = Math.min(100, Math.round(totalG/max*100));
+  meterB.style.width = wB + '%';
+  meterG.style.width = wG + '%';
+
+  // interpretation short
+  let interp = '';
+  if(totalB <= 2){ interp = 'Muy Esperanzado (0–2)'; }
+  else if(totalB <= 6){ interp = 'Moderadamente Esperanzado (3–6)'; }
+  else if(totalB <= 8){ interp = 'Promedio (7–8)'; }
+  else if(totalB <= 11){ interp = 'Moderadamente desesperanzado (9–11)'; }
+  else { interp = 'Gravemente desesperanzado (12–16)'; }
+
+  interpretacionShort.textContent = interp;
+
+  resultsCard.scrollIntoView({behavior:'smooth'});
+}
+
+// initialize first question after load (welcome hides on click)
+showCurrent();
+updateAnsweredCount();
+</script>
+</body>
+</html>
